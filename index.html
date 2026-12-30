@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLASH: 5칸의 결투</title>
+  <title>CLASH: 5칸의 결투 (Full Version)</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; }
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at top, #1f2937, #070a11 76%);
+      background: radial-gradient(circle at top, #1a2333, #070a11 85%);
       color: #f8fafc;
       font-family: "Pretendard", "Apple SD Gothic Neo", sans-serif;
       display: flex;
@@ -21,39 +21,40 @@
       gap: 8px;
     }
 
-    /* 상단 컨트롤 바 */
+    /* 상단 컨트롤 패널 */
     .panel {
       width: min(1080px, 100%);
-      background: linear-gradient(180deg, rgba(20, 27, 42, 0.92), rgba(11, 15, 25, 0.94));
-      border: 1px solid rgba(251, 191, 36, 0.3);
+      background: linear-gradient(180deg, rgba(22, 32, 51, 0.95), rgba(11, 16, 26, 0.96));
+      border: 1.5px solid rgba(212, 163, 89, 0.4);
       border-radius: 12px;
-      padding: 7px 12px;
+      padding: 6px 12px;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
     }
     .group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .btn {
-      background: #1e293b;
+      background: linear-gradient(180deg, #1e293b, #0f172a);
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(212, 163, 89, 0.3);
       border-radius: 8px;
-      padding: 5px 10px;
+      padding: 6px 11px;
       cursor: pointer;
       font-size: 12px;
       font-weight: 700;
-      transition: transform 0.12s, border-color 0.12s;
+      transition: all 0.12s;
     }
-    .btn:hover { border-color: #fbbf24; transform: translateY(-1px); }
-    .btn.active { background: #2563eb; border-color: #93c5fd; }
-    .btn.warn { background: #b45309; border-color: #fbbf24; }
+    .btn:hover { border-color: #f59e0b; background: #26334d; transform: translateY(-1px); }
+    .btn.active { background: linear-gradient(180deg, #2563eb, #1d4ed8); border-color: #93c5fd; box-shadow: 0 0 10px rgba(37, 99, 235, 0.4); }
+    .btn.warn { background: linear-gradient(180deg, #b45309, #78350f); border-color: #f59e0b; }
     input[type="text"] {
       background: #090d16;
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(212, 163, 89, 0.35);
       border-radius: 8px;
       padding: 5px 9px;
       width: 110px;
@@ -68,110 +69,131 @@
       color: #7dd3fc;
       font-size: 12px;
       font-weight: 700;
+      border: 1px solid rgba(56, 189, 248, 0.3);
     }
 
-    /* 황금 프레임 상단 HUD */
+    /* 상단 시네마틱 황금 HUD */
     .hud {
       width: min(1080px, 100%);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      background: linear-gradient(90deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
-      border: 2px solid rgba(251, 191, 36, 0.55);
+      background: linear-gradient(90deg, rgba(13, 20, 35, 0.97), rgba(26, 38, 59, 0.94), rgba(13, 20, 35, 0.97));
+      border: 2px solid #d4af37;
       border-radius: 14px;
-      padding: 9px 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      padding: 8px 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+      position: relative;
     }
-    .fighter-hp { display: flex; flex-direction: column; gap: 4px; width: 39%; }
-    .fighter-title { font-weight: 800; font-size: 13px; color: #f8fafc; }
-    .roster { display: flex; gap: 5px; font-size: 10.5px; flex-wrap: wrap; }
+    .hud::before {
+      content: ''; position: absolute; inset: 1px; border: 1px solid rgba(212, 175, 55, 0.2); pointer-events: none; border-radius: 12px;
+    }
+    .fighter-hp { display: flex; align-items: center; gap: 10px; width: 40%; }
+    .fighter-info { display: flex; flex-direction: column; gap: 4px; flex-grow: 1; }
+    .fighter-title { font-weight: 800; font-size: 13px; color: #f8fafc; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+    .avatar-frame {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #d4af37;
+      background: #111827;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+    }
+    .avatar-frame img, .avatar-frame svg { width: 100%; height: 100%; object-fit: cover; }
+    .roster { display: flex; gap: 5px; font-size: 10px; flex-wrap: wrap; }
     .roster.right { justify-content: flex-end; }
-    .dot { padding: 2px 7px; border-radius: 999px; background: #1e293b; border: 1px solid #475569; }
-    .dot.alive-p1 { background: #1d4ed8; border-color: #93c5fd; color: #fff; }
-    .dot.alive-p2 { background: #be123c; border-color: #fda4af; color: #fff; }
+    .dot { padding: 2px 7px; border-radius: 999px; background: #1e293b; border: 1px solid #475569; font-weight: 700; }
+    .dot.alive-p1 { background: #2563eb; border-color: #93c5fd; color: #fff; }
+    .dot.alive-p2 { background: #dc2626; border-color: #fca5a5; color: #fff; }
     .dot.ko { opacity: 0.35; text-decoration: line-through; }
     .hp-bar {
       height: 14px;
-      background: #0f172a;
+      background: #090d16;
       border-radius: 999px;
       overflow: hidden;
-      border: 1.5px solid rgba(251, 191, 36, 0.45);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+      border: 1.5px solid #d4af37;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8);
     }
-    .hp-fill { height: 100%; transition: width 0.25s ease; }
-    .p1-fill { background: linear-gradient(90deg, #38bdf8, #2563eb); }
-    .p2-fill { background: linear-gradient(90deg, #fb7185, #dc2626); }
+    .hp-fill { height: 100%; transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    .p1-fill { background: linear-gradient(90deg, #38bdf8, #2563eb); box-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
+    .p2-fill { background: linear-gradient(90deg, #fb7185, #dc2626); box-shadow: 0 0 8px rgba(251, 113, 133, 0.6); }
     .round-badge {
       text-align: center;
       font-weight: 900;
       color: #fde047;
-      font-size: 16px;
-      min-width: 150px;
-      padding: 4px 10px;
+      font-size: 15px;
+      min-width: 130px;
+      padding: 5px 10px;
       border-radius: 10px;
-      background: rgba(9, 13, 22, 0.65);
-      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(9, 13, 22, 0.8);
+      border: 1.5px solid #d4af37;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
     }
 
-    /* 투기장 배경 (bg_arena.png가 선명하게 드러나도록 오버레이 최소화) */
+    /* 투기장 배경 (bg_arena.png 완벽 융합) */
     .arena {
       width: min(1080px, 100%);
-      height: 360px;
+      height: 380px;
       background:
-        linear-gradient(180deg, rgba(9, 13, 22, 0.14) 0%, rgba(9, 13, 22, 0.08) 55%, rgba(9, 13, 22, 0.62) 100%),
-        url("bg_arena.png") center/cover no-repeat,
-        radial-gradient(circle at 50% 28%, #475569 0%, #1e293b 48%, #090d16 100%);
-      border: 2px solid rgba(251, 191, 36, 0.65);
+        linear-gradient(180deg, rgba(9, 13, 22, 0.15) 0%, rgba(9, 13, 22, 0.1) 60%, rgba(9, 13, 22, 0.7) 100%),
+        url("bg_arena.png") center/cover no-repeat;
+      border: 2px solid #d4af37;
       border-radius: 18px;
-      padding: 18px 22px 12px;
+      padding: 16px 20px 10px;
       position: relative;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.55), 0 14px 36px rgba(0, 0, 0, 0.65);
+      box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.6), 0 14px 36px rgba(0, 0, 0, 0.65);
     }
-    .arena.shake { animation: shake 0.3s ease; }
+    .arena.shake { animation: shake 0.32s ease; }
     @keyframes shake {
       0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-10px, 5px); }
-      40% { transform: translate(10px, -6px); }
-      60% { transform: translate(-7px, -4px); }
-      80% { transform: translate(7px, 4px); }
+      15% { transform: translate(-8px, 4px); }
+      30% { transform: translate(8px, -4px); }
+      45% { transform: translate(-6px, -3px); }
+      60% { transform: translate(6px, 3px); }
+      75% { transform: translate(-3px, 1px); }
     }
 
-    /* 투명 5칸 바닥 가이드 (배경 석재와 WALL을 가리지 않음) */
+    /* 투명 5칸 타일 (바닥 룬, 빛 효과) */
     .tiles {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      height: 112px;
+      gap: 12px;
+      height: 110px;
       margin-bottom: 10px;
-      perspective: 520px;
+      perspective: 450px;
     }
     .tile {
       height: 100%;
-      border-radius: 12px;
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
-      background: rgba(15, 23, 42, 0.08);
+      border-radius: 14px;
+      border: 2px solid rgba(212, 175, 55, 0.2);
+      background: rgba(15, 23, 42, 0.12);
       position: relative;
-      transform: rotateX(28deg);
-      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      transform: rotateX(25deg);
+      transition: all 0.2s;
     }
     .tile.wall-tile {
-      border-color: rgba(251, 191, 36, 0.55);
-      background: rgba(251, 191, 36, 0.08);
+      border-color: rgba(245, 158, 11, 0.6);
+      background: rgba(245, 158, 11, 0.06);
+      box-shadow: inset 0 0 12px rgba(245, 158, 11, 0.15);
     }
     .tile.preview-move {
       border-color: #38bdf8;
       background: rgba(56, 189, 248, 0.22);
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.75), inset 0 0 18px rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.7), inset 0 0 15px rgba(56, 189, 248, 0.4);
     }
     .tile.preview-hit {
       border-color: #ef4444;
       background: rgba(239, 68, 68, 0.24);
-      box-shadow: 0 0 24px rgba(239, 68, 68, 0.85), inset 0 0 20px rgba(239, 68, 68, 0.6);
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.8), inset 0 0 18px rgba(239, 68, 68, 0.4);
     }
     .tile-num {
       position: absolute;
@@ -179,77 +201,162 @@
       left: 50%;
       transform: translateX(-50%);
       font-size: 11px;
-      font-weight: 800;
-      color: rgba(248, 250, 252, 0.82);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      font-weight: 900;
+      color: rgba(212, 175, 55, 0.85);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
     .wall-tag {
       position: absolute;
       top: 6px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 900;
-      letter-spacing: 0.06em;
-      color: rgba(253, 224, 71, 0.92);
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
-      pointer-events: none;
+      letter-spacing: 0.05em;
+      color: #f59e0b;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
     }
 
-    /* 캐릭터 토큰 (기본 기사·라이벌 SVG + 업로드 사진 호환) */
+    /* 캐릭터 토큰 (고급 2D 일러스트 + 사진 얼굴 합성 마스크) */
     .token {
       position: absolute;
-      bottom: 84px;
-      width: 132px;
-      height: 162px;
+      bottom: 74px;
+      width: 140px;
+      height: 180px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease, filter 0.18s ease;
+      transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
       z-index: 3;
-      filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.72));
+      filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.75));
     }
-    .token.idle { animation: bob 2.2s ease-in-out infinite; }
-    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-    .token.lunge-r { transform: translateX(48px) scale(1.09) !important; }
-    .token.lunge-l { transform: translateX(-48px) scale(1.09) !important; }
-    .token.hurt { filter: brightness(2.4) saturate(1.8) drop-shadow(0 12px 10px rgba(0, 0, 0, 0.72)); transform: scale(0.92) !important; }
+    .token.idle { animation: idleBob 2.4s ease-in-out infinite; }
+    @keyframes idleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+    /* 모션 애니메이션들 */
+    .token.anim-dash-r { animation: dashR 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+    .token.anim-dash-l { animation: dashL 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes dashR {
+      0% { transform: translateX(0) rotate(0); }
+      35% { transform: translateX(75px) rotate(12deg) scale(1.12); }
+      100% { transform: translateX(0) rotate(0); }
+    }
+    @keyframes dashL {
+      0% { transform: translateX(0) rotate(0); }
+      35% { transform: translateX(-75px) rotate(-12deg) scale(1.12); }
+      100% { transform: translateX(0) rotate(0); }
+    }
+
+    .token.anim-heavy-r { animation: heavyR 0.46s ease-out; }
+    .token.anim-heavy-l { animation: heavyL 0.46s ease-out; }
+    @keyframes heavyR {
+      0% { transform: translate(0, 0) rotate(0); }
+      30% { transform: translate(-20px, -45px) rotate(-16deg) scale(1.08); }
+      60% { transform: translate(75px, 8px) rotate(22deg) scale(1.18); }
+      100% { transform: translate(0, 0) rotate(0); }
+    }
+    @keyframes heavyL {
+      0% { transform: translate(0, 0) rotate(0); }
+      30% { transform: translate(20px, -45px) rotate(16deg) scale(1.08); }
+      60% { transform: translate(-75px, 8px) rotate(-22deg) scale(1.18); }
+      100% { transform: translate(0, 0) rotate(0); }
+    }
+
+    .token.anim-poke-r { animation: pokeR 0.32s ease-out; }
+    .token.anim-poke-l { animation: pokeL 0.32s ease-out; }
+    @keyframes pokeR {
+      0% { transform: translateX(0); }
+      35% { transform: translateX(-15px) scale(0.96); }
+      60% { transform: translateX(45px) scale(1.08); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes pokeL {
+      0% { transform: translateX(0); }
+      35% { transform: translateX(15px) scale(0.96); }
+      60% { transform: translateX(-45px) scale(1.08); }
+      100% { transform: translateX(0); }
+    }
+
+    .token.anim-guard { animation: guardHold 0.42s ease-out; }
+    @keyframes guardHold {
+      0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(96,165,250,0)); }
+      35% { transform: scale(0.93) translateY(4px); filter: drop-shadow(0 0 20px rgba(96,165,250,0.85)); }
+      100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(96,165,250,0)); }
+    }
+
+    .token.anim-hit-r { animation: hitR 0.34s ease-out; }
+    .token.anim-hit-l { animation: hitL 0.34s ease-out; }
+    @keyframes hitR {
+      0% { transform: translateX(0); filter: brightness(2.2) saturate(1.8); }
+      25% { transform: translateX(25px) rotate(8deg); filter: brightness(2.2) saturate(1.8); }
+      60% { transform: translateX(-6px) rotate(-2deg); filter: brightness(1.2); }
+      100% { transform: translateX(0); filter: brightness(1); }
+    }
+    @keyframes hitL {
+      0% { transform: translateX(0); filter: brightness(2.2) saturate(1.8); }
+      25% { transform: translateX(-25px) rotate(-8deg); filter: brightness(2.2) saturate(1.8); }
+      60% { transform: translateX(6px) rotate(2deg); filter: brightness(1.2); }
+      100% { transform: translateX(0); filter: brightness(1); }
+    }
+
     .badge-buff {
       font-size: 10px;
       font-weight: 800;
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(251, 191, 36, 0.9);
+      background: #f59e0b;
       color: #0f172a;
       border: 1px solid #fff;
       margin-bottom: 4px;
       display: none;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.5);
     }
     .badge-buff.show { display: inline-block; }
-    .token-svg { width: 118px; height: 132px; }
-    .token img { max-width: 100%; max-height: 136px; object-fit: contain; }
-    .token.p2 img.flip { transform: scaleX(-1); }
 
-    /* 슬래시·충돌 연출 */
+    /* 캐릭터 스프라이트 + 얼굴 합성 영역 */
+    .sprite-wrapper {
+      position: relative;
+      width: 124px;
+      height: 154px;
+    }
+    .char-body { width: 100%; height: 100%; object-fit: contain; }
+    
+    /* 투구 구멍 맞춤형 얼굴 마스크 */
+    .face-slot {
+      position: absolute;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid rgba(255,255,255,0.25);
+    }
+    .p1 .face-slot { top: 22px; left: 45px; width: 34px; height: 34px; transform: rotate(-3deg); }
+    .p2 .face-slot { top: 23px; left: 44px; width: 34px; height: 34px; transform: rotate(2deg); }
+    .face-slot img { width: 100%; height: 100%; object-fit: cover; }
+    .face-slot svg { width: 100%; height: 100%; fill: #cbd5e1; }
+
+    /* 슬래시, CRASH! 이펙트 */
     .slash-fx {
       position: absolute;
-      bottom: 120px;
-      width: 160px;
-      height: 86px;
+      bottom: 110px;
+      width: 170px;
+      height: 90px;
       border-radius: 999px;
       pointer-events: none;
       z-index: 6;
       opacity: 0;
       transform: translateX(-50%) rotate(-18deg) scale(0.5);
     }
-    .slash-fx.p1 { border-top: 8px solid #38bdf8; box-shadow: 0 -6px 26px rgba(56, 189, 248, 0.95); }
-    .slash-fx.p2 { border-top: 8px solid #fb7185; box-shadow: 0 -6px 26px rgba(251, 113, 133, 0.95); transform: translateX(-50%) scaleX(-1) rotate(-18deg) scale(0.5); }
-    .slash-fx.play { animation: slashPop 0.34s ease-out forwards; }
+    .slash-fx.p1 { border-top: 9px solid #38bdf8; box-shadow: 0 -8px 28px rgba(56, 189, 248, 0.95); }
+    .slash-fx.p2 { border-top: 9px solid #fb7185; box-shadow: 0 -8px 28px rgba(251, 113, 133, 0.95); transform: translateX(-50%) scaleX(-1) rotate(-18deg) scale(0.5); }
+    .slash-fx.play { animation: slashPop 0.35s ease-out forwards; }
     @keyframes slashPop {
-      0% { opacity: 1; scale: 0.6; }
-      60% { opacity: 1; scale: 1.25; }
-      100% { opacity: 0; scale: 1.45; }
+      0% { opacity: 1; transform: translateX(-50%) rotate(-18deg) scale(0.6); }
+      50% { opacity: 1; transform: translateX(-50%) rotate(-18deg) scale(1.3); }
+      100% { opacity: 0; transform: translateX(-50%) rotate(-18deg) scale(1.5); }
     }
 
     .clash-banner {
@@ -266,34 +373,34 @@
       z-index: 7;
       opacity: 0;
     }
-    .clash-banner.show { animation: clashPop 0.72s ease-out forwards; }
+    .clash-banner.show { animation: clashPop 0.75s ease-out forwards; }
     @keyframes clashPop {
       0% { opacity: 0; transform: translateX(-50%) scale(0.5); }
-      25% { opacity: 1; transform: translateX(-50%) scale(1.18); }
+      25% { opacity: 1; transform: translateX(-50%) scale(1.22); }
       80% { opacity: 1; transform: translateX(-50%) scale(1); }
-      100% { opacity: 0; transform: translateX(-50%) translateY(-16px) scale(0.95); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(-16px) scale(0.9); }
     }
 
     .float-text {
       position: absolute;
-      top: 72px;
+      top: 70px;
       font-weight: 900;
       font-size: 24px;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
       pointer-events: none;
       z-index: 8;
-      animation: floatUp 0.9s ease-out forwards;
+      animation: floatUp 0.95s ease-out forwards;
     }
     @keyframes floatUp {
       0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
-      30% { opacity: 1; transform: translate(-50%, -18px) scale(1.15); }
-      100% { opacity: 0; transform: translate(-50%, -54px) scale(1); }
+      30% { opacity: 1; transform: translate(-50%, -20px) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -55px) scale(1); }
     }
 
     .privacy-veil {
       position: absolute;
       inset: 0;
-      background: rgba(9, 13, 22, 0.92);
+      background: rgba(9, 13, 22, 0.93);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -311,19 +418,20 @@
       font-weight: 600;
       line-height: 1.4;
       color: #f8fafc;
-      background: rgba(9, 13, 22, 0.8);
+      background: rgba(9, 13, 22, 0.85);
       border-radius: 10px;
       padding: 8px 14px;
-      border: 1px solid rgba(251, 191, 36, 0.28);
+      border: 1.5px solid rgba(212, 175, 55, 0.35);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
 
-    /* 시안 느낌의 7장 일러스트 카드 덱 */
+    /* 시안 이미지 느낌의 7장 일러스트 카드 덱 */
     .cards {
       width: min(1080px, 100%);
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 10px;
-      padding: 14px 4px 4px;
+      padding: 12px 4px 4px;
     }
     @media (max-width: 860px) { .cards { grid-template-columns: repeat(4, 1fr); } }
 
@@ -420,7 +528,7 @@
       padding: 5px 4px 4px;
       border-radius: 8px;
       background: rgba(9, 13, 22, 0.8);
-      border: 1px solid rgba(251, 191, 36, 0.28);
+      border: 1px solid rgba(212, 175, 55, 0.25);
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -438,6 +546,7 @@
       font-weight: 900;
       cursor: pointer;
       display: none;
+      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.4);
     }
   </style>
 </head>
@@ -468,30 +577,96 @@
     <div class="status-pill" id="netStatus">오프라인</div>
   </div>
 
+  <!-- 시네마틱 황금 HUD -->
   <div class="hud">
     <div class="fighter-hp">
-      <div class="fighter-title">P1 <span id="p1UnitName">기사</span> (HP <span id="p1HpText">12</span>)</div>
-      <div class="hp-bar"><div id="p1HpBar" class="hp-fill p1-fill" style="width:100%"></div></div>
-      <div class="roster" id="p1Roster"></div>
+      <div class="avatar-frame" id="p1HudAvatar">
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#2563eb"/><path d="M32 12C22 12 18 24 18 36h28c0-12-4-24-14-24z" fill="#93c5fd"/></svg>
+      </div>
+      <div class="fighter-info">
+        <div class="fighter-title">P1 <span id="p1UnitName">기사</span> (HP <span id="p1HpText">12</span>)</div>
+        <div class="hp-bar"><div id="p1HpBar" class="hp-fill p1-fill" style="width:100%"></div></div>
+        <div class="roster" id="p1Roster"></div>
+      </div>
     </div>
     <div class="round-badge">
       ROUND <span id="roundNum">1</span>
       <div id="turnLabel" style="font-size:11px;color:#93c5fd;margin-top:2px;">P1 카드 선택</div>
     </div>
-    <div class="fighter-hp" style="text-align:right;">
-      <div class="fighter-title">P2 <span id="p2UnitName">라이벌</span> (HP <span id="p2HpText">12</span>)</div>
-      <div class="hp-bar"><div id="p2HpBar" class="hp-fill p2-fill" style="width:100%"></div></div>
-      <div class="roster right" id="p2Roster"></div>
+    <div class="fighter-hp" style="flex-direction:row-reverse; text-align:right;">
+      <div class="avatar-frame" id="p2HudAvatar">
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#dc2626"/><path d="M32 12C22 12 18 24 18 36h28c0-12-4-24-14-24z" fill="#fca5a5"/></svg>
+      </div>
+      <div class="fighter-info">
+        <div class="fighter-title">P2 <span id="p2UnitName">라이벌</span> (HP <span id="p2HpText">12</span>)</div>
+        <div class="hp-bar"><div id="p2HpBar" class="hp-fill p2-fill" style="width:100%"></div></div>
+        <div class="roster right" id="p2Roster"></div>
+      </div>
     </div>
   </div>
 
+  <!-- 투기장 및 캐릭터 -->
   <div class="arena" id="arena">
     <div class="clash-banner" id="clashBanner">CRASH!</div>
     <div class="slash-fx p1" id="slashP1"></div>
     <div class="slash-fx p2" id="slashP2"></div>
     <div class="tiles" id="tiles"></div>
-    <div class="token p1 idle" id="p1Token"></div>
-    <div class="token p2 idle" id="p2Token"></div>
+    
+    <!-- P1 기사 (얼굴 합성 슬롯 포함) -->
+    <div class="token p1 idle" id="p1Token">
+      <span class="badge-buff" id="p1BuffBadge">+2 ATK</span>
+      <div class="sprite-wrapper">
+        <div class="face-slot" id="p1FaceSlot">
+          <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#3b82f6"/><path d="M16 8a5 5 0 100 10 5 5 0 000-10zm0 11c-6 0-10 4-10 7h20c0-3-4-7-10-7z" fill="#fff"/></svg>
+        </div>
+        <!-- 정교한 2D 기사 바디 SVG -->
+        <svg class="char-body" viewBox="0 0 124 154" fill="none">
+          <path d="M22 65C12 75 8 100 12 135H55L53 65H22Z" fill="#1e3a8a"/>
+          <path d="M54 62H76L74 112H44L54 62Z" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/>
+          <path d="M20 75C25 90 35 125 50 135" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+          <rect x="42" y="52" width="36" height="48" rx="10" fill="#94a3b8" stroke="#0f172a" stroke-width="2.5"/>
+          <path d="M42 66H78" stroke="#38bdf8" stroke-width="4"/>
+          <!-- 투구 챙 & 장식 -->
+          <circle cx="62" cy="32" r="23" fill="#64748b" stroke="#0f172a" stroke-width="2.5"/>
+          <path d="M62 8C62 8 82 4 88 18C74 16 68 14 62 8Z" fill="#38bdf8"/>
+          <path d="M48 32H76" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+          <rect x="46" y="115" width="12" height="32" rx="4" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+          <rect x="64" y="115" width="12" height="32" rx="4" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+          <!-- 파란 빛 칼 -->
+          <path d="M74 82L116 42" stroke="#e0f2fe" stroke-width="7" stroke-linecap="round"/>
+          <path d="M76 80L114 44" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+          <path d="M72 78L84 90" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- P2 라이벌 (얼굴 합성 슬롯 포함) -->
+    <div class="token p2 idle" id="p2Token">
+      <span class="badge-buff" id="p2BuffBadge">+2 ATK</span>
+      <div class="sprite-wrapper">
+        <div class="face-slot" id="p2FaceSlot">
+          <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#dc2626"/><path d="M16 8a5 5 0 100 10 5 5 0 000-10zm0 11c-6 0-10 4-10 7h20c0-3-4-7-10-7z" fill="#fff"/></svg>
+        </div>
+        <!-- 정교한 2D 라이벌 바디 SVG -->
+        <svg class="char-body" viewBox="0 0 124 154" fill="none">
+          <path d="M102 65C112 75 116 100 112 135H69L71 65H102Z" fill="#7f1d1d"/>
+          <path d="M70 62H48L50 112H80L70 62Z" fill="#b91c1c" stroke="#991b1b" stroke-width="2"/>
+          <rect x="46" y="52" width="36" height="48" rx="10" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+          <path d="M46 66H82" stroke="#f43f5e" stroke-width="4"/>
+          <!-- 뿔 달린 투구 -->
+          <circle cx="62" cy="32" r="23" fill="#450a0a" stroke="#0f172a" stroke-width="2.5"/>
+          <path d="M46 18L32 2M78 18L92 2" stroke="#fca5a5" stroke-width="5" stroke-linecap="round"/>
+          <path d="M48 32H76" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+          <rect x="48" y="115" width="12" height="32" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+          <rect x="66" y="115" width="12" height="32" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+          <!-- 철퇴 가시 무기 -->
+          <path d="M48 85L14 50" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="18" cy="46" r="12" fill="#7f1d1d" stroke="#fca5a5" stroke-width="3"/>
+          <path d="M18 30V40M18 52V62M4 46H14M22 46H32" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
     <div class="privacy-veil" id="privacyVeil">
       <div style="font-size:18px;font-weight:800;color:#fbbf24;">P1 선택 완료!</div>
       <div style="font-size:13px;color:#cbd5e1;">화면이 바뀝니다. P2가 준비되면 눌러주세요.</div>
@@ -558,34 +733,6 @@
       </svg>`
     };
 
-    /* 사진 업로드 전 기본 기사(P1) / 라이벌(P2) SVG 캐릭터 */
-    const DEFAULT_TOKEN_SVG = {
-      p1: `<svg class="token-svg" viewBox="0 0 120 136" fill="none">
-        <path d="M38 56C22 68 18 92 22 118H56L54 56H38Z" fill="#1d4ed8"/>
-        <rect x="44" y="54" width="32" height="44" rx="10" fill="#cbd5e1" stroke="#0f172a" stroke-width="3"/>
-        <path d="M44 68H76" stroke="#38bdf8" stroke-width="5"/>
-        <circle cx="60" cy="34" r="19" fill="#94a3b8" stroke="#0f172a" stroke-width="3"/>
-        <path d="M56 14C66 4 82 10 86 24C74 22 66 20 56 14Z" fill="#38bdf8"/>
-        <path d="M50 34H74" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
-        <rect x="48" y="96" width="10" height="28" rx="4" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
-        <rect x="64" y="96" width="10" height="28" rx="4" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
-        <path d="M74 72L112 36" stroke="#e0f2fe" stroke-width="6" stroke-linecap="round"/>
-        <path d="M70 68L82 80" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
-      </svg>`,
-      p2: `<svg class="token-svg" viewBox="0 0 120 136" fill="none">
-        <path d="M82 56C98 68 102 92 98 118H64L66 56H82Z" fill="#991b1b"/>
-        <rect x="44" y="54" width="32" height="44" rx="10" fill="#450a0a" stroke="#0f172a" stroke-width="3"/>
-        <path d="M44 68H76" stroke="#fb7185" stroke-width="5"/>
-        <circle cx="60" cy="34" r="19" fill="#7f1d1d" stroke="#0f172a" stroke-width="3"/>
-        <path d="M48 20L36 6M72 20L84 6" stroke="#fda4af" stroke-width="5" stroke-linecap="round"/>
-        <path d="M46 34H70" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
-        <rect x="46" y="96" width="10" height="28" rx="4" fill="#1f2937" stroke="#0f172a" stroke-width="2.5"/>
-        <rect x="62" y="96" width="10" height="28" rx="4" fill="#1f2937" stroke="#0f172a" stroke-width="2.5"/>
-        <path d="M46 72L12 38" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
-        <path d="M22 24L6 40L24 54L30 34L22 24Z" fill="#dc2626" stroke="#fecaca" stroke-width="2.5"/>
-      </svg>`
-    };
-
     const TEAM_3V3 = {
       p1: [
         { name: "선봉", hp: 12, maxHp: 12, firstBonus: 0 },
@@ -626,37 +773,30 @@
       else document.exitFullscreen?.().catch(() => {});
     }
 
-    function setDefaultToken(tokenId, side) {
-      const badgeId = side === "p1" ? "p1BuffBadge" : "p2BuffBadge";
-      document.getElementById(tokenId).innerHTML =
-        `<span class="badge-buff" id="${badgeId}">+2 ATK</span>` + DEFAULT_TOKEN_SVG[side];
+    // 사진 얼굴 합성 & 상단 HUD 초상화 연동
+    function updateAvatarFace(slotId, hudId, dataUrl) {
+      document.getElementById(slotId).innerHTML = `<img src="${dataUrl}" alt="face"/>`;
+      document.getElementById(hudId).innerHTML = `<img src="${dataUrl}" alt="avatar"/>`;
     }
 
-    function applyAvatarData(tokenId, dataUrl, isP2) {
-      const badgeId = tokenId === "p1Token" ? "p1BuffBadge" : "p2BuffBadge";
-      document.getElementById(tokenId).innerHTML =
-        `<span class="badge-buff" id="${badgeId}">+2 ATK</span>` +
-        `<img src="${dataUrl}" class="${isP2 ? "flip" : ""}" alt="character" />`;
-    }
-
-    function attachImage(inputId, tokenId, storageKey, isP2, side) {
+    function attachImage(inputId, slotId, hudId, storageKey) {
       const saved = localStorage.getItem(storageKey);
-      if (saved) applyAvatarData(tokenId, saved, isP2);
-      else setDefaultToken(tokenId, side);
+      if (saved) updateAvatarFace(slotId, hudId, saved);
+
       document.getElementById(inputId).addEventListener("change", (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
-          applyAvatarData(tokenId, reader.result, isP2);
+          updateAvatarFace(slotId, hudId, reader.result);
           try { localStorage.setItem(storageKey, reader.result); } catch (_) {}
-          updateUI(document.getElementById("log").textContent);
         };
         reader.readAsDataURL(file);
       });
     }
-    attachImage("p1File", "p1Token", "clash_p1_img", false, "p1");
-    attachImage("p2File", "p2Token", "clash_p2_img", true, "p2");
+
+    attachImage("p1File", "p1FaceSlot", "p1HudAvatar", "clash_p1_img");
+    attachImage("p2File", "p2FaceSlot", "p2HudAvatar", "clash_p2_img");
 
     function setFormat(n) {
       format = n;
@@ -867,7 +1007,7 @@
       el.style.color = color;
       el.textContent = text;
       arena.appendChild(el);
-      setTimeout(() => el.remove(), 920);
+      setTimeout(() => el.remove(), 950);
     }
 
     function triggerSlash(defTokenId, isP1) {
@@ -887,13 +1027,29 @@
       banner.classList.add("show");
     }
 
-    function animateHit(atkTokenId, defTokenId, isP1) {
+    // CSS 애니메이션 구동 함수
+    function playAnim(el, className, ms = 460) {
+      el.classList.remove("idle", "anim-dash-r", "anim-dash-l", "anim-heavy-r", "anim-heavy-l",
+                          "anim-poke-r", "anim-poke-l", "anim-guard", "anim-hit-r", "anim-hit-l");
+      void el.offsetWidth;
+      el.classList.add(className);
+      setTimeout(() => {
+        el.classList.remove(className);
+        el.classList.add("idle");
+      }, ms);
+    }
+
+    function animateHit(atkTokenId, defTokenId, isP1, cardId = "dash") {
       const atk = document.getElementById(atkTokenId);
       const def = document.getElementById(defTokenId);
-      atk.classList.add(isP1 ? "lunge-r" : "lunge-l");
-      def.classList.add("hurt");
+      const dir = isP1 ? "r" : "l";
+
+      if (cardId === "heavy") playAnim(atk, `anim-heavy-${dir}`, 460);
+      else if (cardId === "poke") playAnim(atk, `anim-poke-${dir}`, 320);
+      else playAnim(atk, `anim-dash-${dir}`, 380);
+
+      playAnim(def, `anim-hit-${dir}`, 340);
       triggerSlash(defTokenId, isP1);
-      setTimeout(() => { atk.classList.remove("lunge-r", "lunge-l"); def.classList.remove("hurt"); }, 230);
     }
 
     function shakeArena() {
@@ -936,20 +1092,21 @@
           if (aCard.id === "break") {
             dmg += 2;
             notes.push(`${atkName} 파쇄! 가드 파괴 ${dmg} 피해`);
-            animateHit(atkToken, defToken, isP1);
+            animateHit(atkToken, defToken, isP1, aCard.id);
             spawnFloat(defToken, `BREAK -${dmg}`, "#fb923c");
             playTone(150, 0.2, "sawtooth", 0.1);
           } else {
             notes.push(`${defName} 방어 성공!`);
             spawnFloat(defToken, "GUARD", "#93c5fd");
             playTone(880, 0.1, "triangle", 0.06);
+            playAnim(document.getElementById(defToken), "anim-guard", 420);
             if (dist === 1) { atkU.hp -= 2; spawnFloat(atkToken, "-2", "#f87171"); notes.push(`${defName} 반격 2 피해`); }
             shakeArena();
             return;
           }
         }
         defU.hp -= dmg;
-        animateHit(atkToken, defToken, isP1);
+        animateHit(atkToken, defToken, isP1, aCard.id);
         spawnFloat(defToken, `-${dmg}`, "#fb7185");
         playTone(210, 0.15, "square", 0.08);
         notes.push(`${atkName} → ${defName} ${dmg} 피해`);
@@ -1019,9 +1176,9 @@
       document.getElementById("p2Roster").innerHTML = state.p2Team.map(u => `<span class="dot ${u.hp > 0 ? 'alive-p2' : 'ko'}">${u.name} ${u.hp}</span>`).join("");
 
       const tileWidth = document.getElementById("tiles").clientWidth / 5;
-      const offset = (tileWidth - 132) / 2;
-      document.getElementById("p1Token").style.left = (22 + state.p1Pos * tileWidth + offset) + "px";
-      document.getElementById("p2Token").style.left = (22 + state.p2Pos * tileWidth + offset) + "px";
+      const offset = (tileWidth - 140) / 2;
+      document.getElementById("p1Token").style.left = (20 + state.p1Pos * tileWidth + offset) + "px";
+      document.getElementById("p2Token").style.left = (20 + state.p2Pos * tileWidth + offset) + "px";
     }
 
     initGame();
