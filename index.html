@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLASH: 5칸의 결투</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #273244, #090d16 74%);
+      color: #f8fafc;
+      font-family: "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .panel {
+      width: min(1060px, 100%);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 12px;
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .btn:hover { border-color: #fbbf24; transform: translateY(-1px); }
+    .btn.active { background: #2563eb; border-color: #93c5fd; }
+    .btn.warn { background: #b45309; border-color: #fbbf24; }
+    input[type="text"] {
+      background: #090d16;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 6px 9px;
+      width: 112px;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    input[type="file"] { display: none; }
+    .status-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hud {
+      width: min(1060px, 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      border-radius: 14px;
+      padding: 11px 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .fighter-hp { display: flex; flex-direction: column; gap: 5px; width: 38%; }
+    .roster { display: flex; gap: 6px; font-size: 11px; flex-wrap: wrap; }
+    .roster.right { justify-content: flex-end; }
+    .dot { padding: 2px 7px; border-radius: 999px; background: #1e293b; border: 1px solid #475569; }
+    .dot.alive-p1 { background: #1d4ed8; border-color: #93c5fd; color: #fff; }
+    .dot.alive-p2 { background: #be123c; border-color: #fda4af; color: #fff; }
+    .dot.ko { opacity: 0.35; text-decoration: line-through; }
+    .hp-bar { height: 13px; background: #1f2937; border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); }
+    .hp-fill { height: 100%; transition: width 0.25s ease; }
+    .p1-fill { background: linear-gradient(90deg, #38bdf8, #2563eb); }
+    .p2-fill { background: linear-gradient(90deg, #fb7185, #dc2626); }
+    .round-badge { text-align: center; font-weight: 900; color: #fbbf24; font-size: 16px; min-width: 155px; }
+
+    .arena {
+      width: min(1060px, 100%);
+      background:
+        linear-gradient(180deg, rgba(11, 16, 28, 0.25) 0%, rgba(11, 16, 28, 0.72) 100%),
+        url("bg_arena.png") center/cover no-repeat,
+        radial-gradient(circle at 50% 24%, #475569 0%, #1e293b 48%, #090d16 100%);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      border-radius: 18px;
+      padding: 24px 22px 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.72), 0 14px 36px rgba(0, 0, 0, 0.6);
+    }
+    .arena.shake { animation: shake 0.3s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-10px, 5px); }
+      40% { transform: translate(10px, -6px); }
+      60% { transform: translate(-7px, -4px); }
+      80% { transform: translate(7px, 4px); }
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin: 54px 0 10px;
+      perspective: 620px;
+    }
+    .tile {
+      height: 170px;
+      border-radius: 12px;
+      border: 2px solid rgba(148, 163, 184, 0.45);
+      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.62));
+      position: relative;
+      transform: rotateX(16deg);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .tile.wall-tile {
+      border-color: rgba(251, 191, 36, 0.88);
+      background: radial-gradient(circle at center, rgba(251, 191, 36, 0.25), rgba(120, 53, 15, 0.42));
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.25), inset 0 0 16px rgba(251, 191, 36, 0.28);
+    }
+    .tile.preview-move { border-color: #38bdf8; box-shadow: 0 0 22px rgba(56, 189, 248, 0.65), inset 0 0 22px rgba(56, 189, 248, 0.45); }
+    .tile.preview-hit { border-color: #ef4444; box-shadow: 0 0 24px rgba(239, 68, 68, 0.75), inset 0 0 24px rgba(239, 68, 68, 0.5); }
+    .tile-num { position: absolute; top: 8px; left: 10px; font-size: 12px; font-weight: 700; color: #e2e8f0; }
+    .wall-tag {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: rgba(253, 224, 71, 0.9);
+      text-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
+      pointer-events: none;
+    }
+
+    .token {
+      position: absolute;
+      bottom: 58px;
+      width: 118px;
+      height: 142px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease, filter 0.18s ease;
+      z-index: 3;
+    }
+    .token.idle { animation: bob 2.2s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .token.lunge-r { transform: translateX(42px) scale(1.08) !important; }
+    .token.lunge-l { transform: translateX(-42px) scale(1.08) !important; }
+    .token.hurt { filter: brightness(2.3) saturate(1.8); transform: scale(0.92) !important; }
+    .badge-buff {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.25);
+      color: #fef08a;
+      border: 1px solid rgba(251, 191, 36, 0.7);
+      margin-bottom: 4px;
+      display: none;
+    }
+    .badge-buff.show { display: inline-block; }
+    .token-fallback {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+    }
+    .token.p1 .token-fallback { background: radial-gradient(circle at 30% 30%, #7dd3fc, #1d4ed8); border: 3px solid #e0f2fe; }
+    .token.p2 .token-fallback { background: radial-gradient(circle at 30% 30%, #fda4af, #be123c); border: 3px solid #ffe4e6; }
+    .token img { max-width: 100%; max-height: 118px; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.65)); }
+    .token.p2 img.flip { transform: scaleX(-1); }
+
+    .slash-fx {
+      position: absolute;
+      bottom: 86px;
+      width: 150px;
+      height: 84px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+      transform: translateX(-50%) rotate(-18deg) scale(0.5);
+    }
+    .slash-fx.p1 { border-top: 7px solid #38bdf8; box-shadow: 0 -6px 24px rgba(56, 189, 248, 0.95); }
+    .slash-fx.p2 { border-top: 7px solid #fb7185; box-shadow: 0 -6px 24px rgba(251, 113, 133, 0.95); transform: translateX(-50%) scaleX(-1) rotate(-18deg) scale(0.5); }
+    .slash-fx.play { animation: slashPop 0.34s ease-out forwards; }
+    @keyframes slashPop {
+      0% { opacity: 1; scale: 0.6; }
+      60% { opacity: 1; scale: 1.25; }
+      100% { opacity: 0; scale: 1.45; }
+    }
+
+    .clash-banner {
+      position: absolute;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.6);
+      font-size: 32px;
+      font-weight: 950;
+      letter-spacing: 0.06em;
+      color: #fde047;
+      text-shadow: 0 0 18px rgba(239, 68, 68, 0.95), 0 4px 0 #7f1d1d;
+      pointer-events: none;
+      z-index: 7;
+      opacity: 0;
+    }
+    .clash-banner.show { animation: clashPop 0.72s ease-out forwards; }
+    @keyframes clashPop {
+      0% { opacity: 0; transform: translateX(-50%) scale(0.5); }
+      25% { opacity: 1; transform: translateX(-50%) scale(1.18); }
+      80% { opacity: 1; transform: translateX(-50%) scale(1); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(-16px) scale(0.95); }
+    }
+
+    .float-text {
+      position: absolute;
+      top: 52px;
+      font-weight: 900;
+      font-size: 22px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+      z-index: 8;
+      animation: floatUp 0.9s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      30% { opacity: 1; transform: translate(-50%, -18px) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(1); }
+    }
+
+    .privacy-veil {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 12;
+      backdrop-filter: blur(4px);
+    }
+    .privacy-veil.show { display: flex; }
+
+    .log {
+      min-height: 46px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #f8fafc;
+      margin-top: 8px;
+      background: rgba(9, 13, 22, 0.72);
+      border-radius: 10px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .cards {
+      width: min(1060px, 100%);
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      padding-top: 8px;
+    }
+    @media (max-width: 860px) { .cards { grid-template-columns: repeat(4, 1fr); } }
+    .card {
+      position: relative;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid #475569;
+      border-radius: 12px;
+      padding: 10px 8px;
+      min-height: 132px;
+      color: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .card:hover:not(:disabled) { transform: translateY(-10px) scale(1.04); z-index: 4; }
+    .card:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.75); }
+    .card[data-id="dash"]  { border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.28); }
+    .card[data-id="heavy"] { border-color: #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.32); }
+    .card[data-id="guard"] { border-color: #60a5fa; box-shadow: 0 0 12px rgba(96, 165, 250, 0.32); }
+    .card[data-id="break"] { border-color: #f97316; box-shadow: 0 0 12px rgba(249, 115, 22, 0.32); }
+    .card[data-id="step"]  { border-color: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.28); }
+    .card[data-id="poke"]  { border-color: #fb7185; box-shadow: 0 0 12px rgba(251, 113, 133, 0.28); }
+    .card[data-id="heal"]  { border-color: #4ade80; box-shadow: 0 0 12px rgba(74, 222, 128, 0.32); }
+    .spd-badge {
+      position: absolute;
+      top: -8px;
+      left: -6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fbbf24;
+      color: #0f172a;
+      border: 2px solid #fff;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+    .card-icon { font-size: 27px; margin: 6px 0 2px; line-height: 1; }
+    .card-name { font-weight: 800; font-size: 13px; color: #f8fafc; }
+    .card-desc { font-size: 10.5px; color: #cbd5e1; line-height: 1.3; margin-top: 3px; }
+    .restart-btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      background: #fbbf24;
+      color: #0f172a;
+      font-weight: 900;
+      cursor: pointer;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="group">
+      <button class="btn active" id="format1" onclick="setFormat(1)">1대1</button>
+      <button class="btn" id="format3" onclick="setFormat(3)">3대3 릴레이</button>
+      <button class="btn active" id="modeAi" onclick="setMode('ai')">vs AI</button>
+      <button class="btn" id="modeLocal" onclick="setMode('local')">로컬 2인</button>
+      <button class="btn" id="modeOnline" onclick="setMode('online')">온라인</button>
+    </div>
+    <div class="group">
+      <label class="btn" for="p1File">P1 사진</label><input type="file" id="p1File" accept="image/*" />
+      <label class="btn" for="p2File">P2 사진</label><input type="file" id="p2File" accept="image/*" />
+      <button class="btn" id="soundBtn" onclick="toggleSound()">소리 ON</button>
+      <button class="btn warn" onclick="toggleFullscreen()">전체화면</button>
+    </div>
+  </div>
+
+  <div class="panel" id="onlineBar" style="display:none;">
+    <div class="group">
+      <button class="btn active" onclick="createRoom()">방 만들기</button>
+      <span class="status-pill" id="roomCodeText">코드 없음</span>
+      <input type="text" id="joinCodeInput" placeholder="코드 입력" maxlength="8" />
+      <button class="btn" onclick="joinRoom()">입장</button>
+    </div>
+    <div class="status-pill" id="netStatus">오프라인</div>
+  </div>
+
+  <div class="hud">
+    <div class="fighter-hp">
+      <div>P1 <span id="p1UnitName">기사</span> (HP <span id="p1HpText">12</span>)</div>
+      <div class="hp-bar"><div id="p1HpBar" class="hp-fill p1-fill" style="width:100%"></div></div>
+      <div class="roster" id="p1Roster"></div>
+    </div>
+    <div class="round-badge">
+      ROUND <span id="roundNum">1</span>
+      <div id="turnLabel" style="font-size:12px;color:#93c5fd;">P1 카드 선택</div>
+    </div>
+    <div class="fighter-hp" style="text-align:right;">
+      <div>P2 <span id="p2UnitName">라이벌</span> (HP <span id="p2HpText">12</span>)</div>
+      <div class="hp-bar"><div id="p2HpBar" class="hp-fill p2-fill" style="width:100%"></div></div>
+      <div class="roster right" id="p2Roster"></div>
+    </div>
+  </div>
+
+  <div class="arena" id="arena">
+    <div class="clash-banner" id="clashBanner">CRASH!</div>
+    <div class="slash-fx p1" id="slashP1"></div>
+    <div class="slash-fx p2" id="slashP2"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="token p1 idle" id="p1Token">
+      <span class="badge-buff" id="p1BuffBadge">+2 ATK</span>
+      <div class="token-fallback">P1</div>
+    </div>
+    <div class="token p2 idle" id="p2Token">
+      <span class="badge-buff" id="p2BuffBadge">+2 ATK</span>
+      <div class="token-fallback">P2</div>
+    </div>
+    <div class="privacy-veil" id="privacyVeil">
+      <div style="font-size:18px;font-weight:800;color:#fbbf24;">P1 선택 완료!</div>
+      <div style="font-size:13px;color:#cbd5e1;">화면이 바뀝니다. P2가 준비되면 눌러주세요.</div>
+      <button class="btn active" onclick="revealForP2()">P2 카드 선택 시작</button>
+    </div>
+    <div class="log" id="log">카드를 1장 골라 동시에 부딪혀 보세요! (SPD가 높을수록 선공)</div>
+  </div>
+
+  <div class="cards" id="cards"></div>
+  <button class="restart-btn" id="restartBtn" onclick="requestRestart()">다시 하기</button>
+
+  <script>
+    const CARDS = [
+      { id: "dash",  name: "돌진 베기",   speed: 3, desc: "전진 1칸 · 1~2칸 3 피해" },
+      { id: "heavy", name: "강타",        speed: 1, desc: "1칸 5 피해 + 밀치기(벽+2)" },
+      { id: "guard", name: "철벽 방어",   speed: 5, desc: "방어 + 근접 시 2 반격" },
+      { id: "break", name: "파쇄",        speed: 2, desc: "방어 무시 4 · 파괴 +2" },
+      { id: "step",  name: "백스텝",      speed: 5, desc: "후퇴 1칸 · 다음 공격 +2" },
+      { id: "poke",  name: "원거리 견제", speed: 4, desc: "2~4칸 2 피해" },
+      { id: "heal",  name: "집중 회복",   speed: 2, desc: "자신 HP +3 회복" }
+    ];
+
+    const CARD_ICONS = {
+      dash: "⚔️", heavy: "🔨", guard: "🛡️", break: "💥", step: "💨", poke: "🎯", heal: "💚"
+    };
+
+    const TEAM_3V3 = {
+      p1: [
+        { name: "선봉", hp: 12, maxHp: 12, firstBonus: 0 },
+        { name: "중견", hp: 10, maxHp: 10, firstBonus: 0 },
+        { name: "대장", hp: 10, maxHp: 10, firstBonus: 1 }
+      ],
+      p2: [
+        { name: "선봉", hp: 12, maxHp: 12, firstBonus: 0 },
+        { name: "중견", hp: 10, maxHp: 10, firstBonus: 0 },
+        { name: "대장", hp: 10, maxHp: 10, firstBonus: 1 }
+      ]
+    };
+
+    let format = 1, mode = "ai", soundOn = true, state;
+    let peer = null, conn = null, myRole = "p1", onlineP1Pick = null, onlineP2Pick = null;
+    let audioCtx = null;
+
+    function playTone(freq, dur = 0.12, type = "triangle", gain = 0.08) {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type; osc.frequency.value = freq;
+        g.gain.value = gain;
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("soundBtn").textContent = soundOn ? "소리 ON" : "소리 OFF";
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    function applyAvatarData(tokenId, dataUrl, isP2) {
+      const badgeId = tokenId === "p1Token" ? "p1BuffBadge" : "p2BuffBadge";
+      document.getElementById(tokenId).innerHTML =
+        `<span class="badge-buff" id="${badgeId}">+2 ATK</span>` +
+        `<img src="${dataUrl}" class="${isP2 ? "flip" : ""}" alt="character" />`;
+    }
+
+    function attachImage(inputId, tokenId, storageKey, isP2) {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) applyAvatarData(tokenId, saved, isP2);
+      document.getElementById(inputId).addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          applyAvatarData(tokenId, reader.result, isP2);
+          try { localStorage.setItem(storageKey, reader.result); } catch (_) {}
+          updateUI(document.getElementById("log").textContent);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    attachImage("p1File", "p1Token", "clash_p1_img", false);
+    attachImage("p2File", "p2Token", "clash_p2_img", true);
+
+    function setFormat(n) {
+      format = n;
+      document.getElementById("format1").classList.toggle("active", n === 1);
+      document.getElementById("format3").classList.toggle("active", n === 3);
+      if (mode === "online" && conn?.open && myRole === "p1") conn.send({ type: "syncFormat", format: n });
+      initGame();
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      document.getElementById("modeAi").classList.toggle("active", mode === "ai");
+      document.getElementById("modeLocal").classList.toggle("active", mode === "local");
+      document.getElementById("modeOnline").classList.toggle("active", mode === "online");
+      document.getElementById("onlineBar").style.display = mode === "online" ? "flex" : "none";
+      initGame();
+    }
+
+    function makeCode() { return Math.random().toString(36).substring(2, 8).toUpperCase(); }
+
+    function createRoom() {
+      if (peer) peer.destroy();
+      const code = makeCode();
+      myRole = "p1";
+      document.getElementById("roomCodeText").textContent = code;
+      document.getElementById("netStatus").textContent = "상대 입장 대기 중...";
+      peer = new Peer("CLASH-" + code);
+      peer.on("connection", (c) => {
+        conn = c; setupConn();
+        document.getElementById("netStatus").textContent = "연결됨 (방장: P1)";
+        conn.send({ type: "syncFormat", format });
+        initGame();
+      });
+      peer.on("error", () => { document.getElementById("netStatus").textContent = "연결 오류 - 다시 시도"; });
+    }
+
+    function joinRoom() {
+      const code = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+      if (!code) return;
+      if (peer) peer.destroy();
+      myRole = "p2";
+      document.getElementById("netStatus").textContent = "입장 중...";
+      peer = new Peer();
+      peer.on("open", () => { conn = peer.connect("CLASH-" + code); setupConn(); });
+      peer.on("error", () => { document.getElementById("netStatus").textContent = "입장 실패 - 코드 확인"; });
+    }
+
+    function setupConn() {
+      conn.on("open", () => {
+        document.getElementById("netStatus").textContent = myRole === "p1" ? "연결됨 (P1)" : "연결됨 (P2)";
+      });
+      conn.on("data", (data) => {
+        if (data.type === "syncFormat") {
+          format = data.format;
+          document.getElementById("format1").classList.toggle("active", format === 1);
+          document.getElementById("format3").classList.toggle("active", format === 3);
+          initGame();
+        } else if (data.type === "pick") {
+          if (myRole === "p1") onlineP2Pick = data.cardId; else onlineP1Pick = data.cardId;
+          tryResolveOnline();
+        } else if (data.type === "resolve") {
+          resolveRound(data.p1Id, data.p2Id);
+          onlineP1Pick = null; onlineP2Pick = null;
+          renderCards();
+        } else if (data.type === "restart") {
+          initGame();
+        }
+      });
+    }
+
+    function tryResolveOnline() {
+      if (myRole === "p1" && onlineP1Pick && onlineP2Pick) {
+        const p1Id = onlineP1Pick, p2Id = onlineP2Pick;
+        conn?.send({ type: "resolve", p1Id, p2Id });
+        resolveRound(p1Id, p2Id);
+        onlineP1Pick = null; onlineP2Pick = null;
+        renderCards();
+      } else {
+        updateUI("상대의 카드 선택을 기다리는 중...");
+      }
+    }
+
+    function makeTeam(side) {
+      if (format === 1) return [{ name: side === "p1" ? "기사" : "라이벌", hp: 12, maxHp: 12, firstBonus: 0, usedFirst: false }];
+      return TEAM_3V3[side].map(u => ({ ...u, usedFirst: false }));
+    }
+
+    function initGame() {
+      state = {
+        round: 1, p1Team: makeTeam("p1"), p2Team: makeTeam("p2"),
+        p1Idx: 0, p2Idx: 0, p1Pos: 1, p2Pos: 3,
+        p1Cd: null, p2Cd: null, p1Buff: 0, p2Buff: 0,
+        phase: "p1", pendingP1: null, over: false
+      };
+      onlineP1Pick = null; onlineP2Pick = null;
+      document.getElementById("privacyVeil").classList.remove("show");
+      document.getElementById("restartBtn").style.display = "none";
+      renderTiles(); renderCards();
+      updateUI(mode === "online" ? "카드를 골라 동시에 공개하세요!" : "P1의 카드를 1장 골라 주세요!");
+    }
+
+    function curP1() { return state.p1Team[state.p1Idx]; }
+    function curP2() { return state.p2Team[state.p2Idx]; }
+
+    function renderTiles() {
+      const wrap = document.getElementById("tiles");
+      wrap.innerHTML = "";
+      for (let i = 0; i < 5; i++) {
+        const div = document.createElement("div");
+        const isWall = i === 0 || i === 4;
+        div.className = "tile" + (isWall ? " wall-tile" : "");
+        div.id = "tile-" + i;
+        div.innerHTML = `<span class="tile-num">[${i + 1}]</span>${isWall ? '<span class="wall-tag">WALL</span>' : ''}`;
+        wrap.appendChild(div);
+      }
+    }
+
+    function clearPreview() {
+      document.querySelectorAll(".tile").forEach(t => t.classList.remove("preview-move", "preview-hit"));
+    }
+
+    function previewCard(card) {
+      clearPreview();
+      if (state.over) return;
+      const isP1 = mode === "online" ? (myRole === "p1") : (state.phase === "p1");
+      let pos = isP1 ? state.p1Pos : state.p2Pos;
+      const opp = isP1 ? state.p2Pos : state.p1Pos;
+      if (card.id === "dash") pos = isP1 ? Math.min(opp - 1, pos + 1) : Math.max(opp + 1, pos - 1);
+      if (card.id === "step") pos = isP1 ? Math.max(0, pos - 1) : Math.min(4, pos + 1);
+      document.getElementById("tile-" + pos)?.classList.add("preview-move");
+      const dist = Math.abs(opp - pos);
+      const canHit = (card.id === "dash" && dist <= 2) || (card.id === "heavy" && dist === 1) ||
+                     (card.id === "break" && dist <= 2) || (card.id === "poke" && dist >= 2 && dist <= 4);
+      if (canHit) document.getElementById("tile-" + opp)?.classList.add("preview-hit");
+    }
+
+    function renderCards() {
+      const wrap = document.getElementById("cards");
+      wrap.innerHTML = "";
+      const isP1View = mode === "online" ? (myRole === "p1") : (state.phase === "p1");
+      const cd = isP1View ? state.p1Cd : state.p2Cd;
+      CARDS.forEach(card => {
+        const btn = document.createElement("button");
+        btn.className = "card";
+        btn.dataset.id = card.id;
+        btn.disabled = state.over || cd === card.id;
+        btn.onmouseenter = () => previewCard(card);
+        btn.onmouseleave = clearPreview;
+        btn.onclick = () => selectCard(card.id);
+        btn.innerHTML = `
+          <span class="spd-badge" title="SPD 선공 순서">${card.speed}</span>
+          <div class="card-icon">${CARD_ICONS[card.id]}</div>
+          <div class="card-name">${card.name}</div>
+          <div class="card-desc">${cd === card.id ? "쿨다운 (휴식)" : card.desc}</div>
+        `;
+        wrap.appendChild(btn);
+      });
+    }
+
+    function revealForP2() {
+      document.getElementById("privacyVeil").classList.remove("show");
+      renderCards();
+      updateUI("P2(상대)가 카드를 골라 주세요!");
+    }
+
+    function selectCard(cardId) {
+      if (state.over) return;
+      clearPreview();
+      playTone(520, 0.06, "sine", 0.05);
+      if (mode === "online") {
+        if (!conn || !conn.open) { updateUI("먼저 방을 만들거나 코드로 입장해 주세요."); return; }
+        if (myRole === "p1") onlineP1Pick = cardId; else onlineP2Pick = cardId;
+        conn.send({ type: "pick", cardId });
+        tryResolveOnline();
+      } else if (mode === "local") {
+        if (state.phase === "p1") {
+          state.pendingP1 = cardId;
+          state.phase = "p2";
+          document.getElementById("privacyVeil").classList.add("show");
+        } else {
+          resolveRound(state.pendingP1, cardId);
+          state.pendingP1 = null;
+          state.phase = "p1";
+          renderCards();
+        }
+      } else {
+        const pool = CARDS.filter(c => c.id !== state.p2Cd);
+        const dist = Math.abs(state.p2Pos - state.p1Pos);
+        const aiCard = dist > 2 ? (pool.find(c => c.id === "poke" || c.id === "dash") || pool[0])
+                                : pool[Math.floor(Math.random() * pool.length)];
+        resolveRound(cardId, aiCard.id);
+        renderCards();
+      }
+    }
+
+    function spawnFloat(tokenId, text, color) {
+      const arena = document.getElementById("arena");
+      const token = document.getElementById(tokenId);
+      const el = document.createElement("div");
+      el.className = "float-text";
+      el.style.left = (token.offsetLeft + token.offsetWidth / 2) + "px";
+      el.style.color = color;
+      el.textContent = text;
+      arena.appendChild(el);
+      setTimeout(() => el.remove(), 920);
+    }
+
+    function triggerSlash(defTokenId, isP1) {
+      const fx = document.getElementById(isP1 ? "slashP1" : "slashP2");
+      const def = document.getElementById(defTokenId);
+      fx.style.left = (def.offsetLeft + def.offsetWidth / 2) + "px";
+      fx.classList.remove("play");
+      void fx.offsetWidth;
+      fx.classList.add("play");
+    }
+
+    function showClashBanner(text = "CRASH!") {
+      const banner = document.getElementById("clashBanner");
+      banner.textContent = text;
+      banner.classList.remove("show");
+      void banner.offsetWidth;
+      banner.classList.add("show");
+    }
+
+    function animateHit(atkTokenId, defTokenId, isP1) {
+      const atk = document.getElementById(atkTokenId);
+      const def = document.getElementById(defTokenId);
+      atk.classList.add(isP1 ? "lunge-r" : "lunge-l");
+      def.classList.add("hurt");
+      triggerSlash(defTokenId, isP1);
+      setTimeout(() => { atk.classList.remove("lunge-r", "lunge-l"); def.classList.remove("hurt"); }, 230);
+    }
+
+    function shakeArena() {
+      const arena = document.getElementById("arena");
+      arena.classList.remove("shake");
+      void arena.offsetWidth;
+      arena.classList.add("shake");
+    }
+
+    function resolveRound(p1Id, p2Id) {
+      const p1Card = CARDS.find(c => c.id === p1Id);
+      const p2Card = CARDS.find(c => c.id === p2Id);
+      const u1 = curP1(), u2 = curP2();
+      const notes = [`[P1 ${u1.name}: ${p1Card.name}] vs [P2 ${u2.name}: ${p2Card.name}]`];
+      let hitCount = 0;
+
+      if (p1Card.id === "dash" && state.p1Pos + 1 < state.p2Pos) state.p1Pos++;
+      if (p2Card.id === "dash" && state.p2Pos - 1 > state.p1Pos) state.p2Pos--;
+      if (p1Card.id === "step" && state.p1Pos > 0) { state.p1Pos--; state.p1Buff += 2; }
+      if (p2Card.id === "step" && state.p2Pos < 4) { state.p2Pos++; state.p2Buff += 2; }
+      if (p1Card.id === "heal") { u1.hp = Math.min(u1.maxHp, u1.hp + 3); spawnFloat("p1Token", "+3 HP", "#4ade80"); playTone(660, 0.14, "sine", 0.07); notes.push("P1 +3 회복"); }
+      if (p2Card.id === "heal") { u2.hp = Math.min(u2.maxHp, u2.hp + 3); spawnFloat("p2Token", "+3 HP", "#4ade80"); playTone(660, 0.14, "sine", 0.07); notes.push("P2 +3 회복"); }
+
+      const hit = (atkName, defName, aCard, dCard, isP1) => {
+        const dist = Math.abs(state.p2Pos - state.p1Pos);
+        const ok = (aCard.id === "dash" && dist <= 2) || (aCard.id === "heavy" && dist === 1) ||
+                   (aCard.id === "break" && dist <= 2) || (aCard.id === "poke" && dist >= 2 && dist <= 4);
+        if (!ok) return;
+        hitCount++;
+        const atkU = isP1 ? u1 : u2, defU = isP1 ? u2 : u1;
+        const atkToken = isP1 ? "p1Token" : "p2Token", defToken = isP1 ? "p2Token" : "p1Token";
+        const buff = isP1 ? state.p1Buff : state.p2Buff;
+        const leaderBonus = (!atkU.usedFirst && atkU.firstBonus) ? atkU.firstBonus : 0;
+        atkU.usedFirst = true;
+
+        let dmg = (aCard.id === "dash" ? 3 : aCard.id === "heavy" ? 5 : aCard.id === "break" ? 4 : 2) + buff + leaderBonus;
+        if (isP1) state.p1Buff = 0; else state.p2Buff = 0;
+
+        if (dCard.id === "guard") {
+          if (aCard.id === "break") {
+            dmg += 2;
+            notes.push(`${atkName} 파쇄! 가드 파괴 ${dmg} 피해`);
+            animateHit(atkToken, defToken, isP1);
+            spawnFloat(defToken, `BREAK -${dmg}`, "#fb923c");
+            playTone(150, 0.2, "sawtooth", 0.1);
+          } else {
+            notes.push(`${defName} 방어 성공!`);
+            spawnFloat(defToken, "GUARD", "#93c5fd");
+            playTone(880, 0.1, "triangle", 0.06);
+            if (dist === 1) { atkU.hp -= 2; spawnFloat(atkToken, "-2", "#f87171"); notes.push(`${defName} 반격 2 피해`); }
+            shakeArena();
+            return;
+          }
+        }
+        defU.hp -= dmg;
+        animateHit(atkToken, defToken, isP1);
+        spawnFloat(defToken, `-${dmg}`, "#fb7185");
+        playTone(210, 0.15, "square", 0.08);
+        notes.push(`${atkName} → ${defName} ${dmg} 피해`);
+
+        if (aCard.id === "heavy") {
+          if (isP1) { if (state.p2Pos < 4) state.p2Pos++; else { defU.hp -= 2; spawnFloat("p2Token", "WALL -2", "#fbbf24"); notes.push("벽 꿍 +2!"); } }
+          else { if (state.p1Pos > 0) state.p1Pos--; else { defU.hp -= 2; spawnFloat("p1Token", "WALL -2", "#fbbf24"); notes.push("벽 꿍 +2!"); } }
+        }
+        shakeArena();
+      };
+
+      const order = p1Card.speed >= p2Card.speed ? ["p1", "p2"] : ["p2", "p1"];
+      order.forEach(w => w === "p1" ? hit("P1", "P2", p1Card, p2Card, true) : hit("P2", "P1", p2Card, p1Card, false));
+      if (hitCount >= 2) showClashBanner("CRASH!");
+
+      state.p1Cd = p1Id; state.p2Cd = p2Id;
+
+      if (u1.hp <= 0) {
+        u1.hp = 0;
+        if (state.p1Idx < state.p1Team.length - 1) {
+          state.p1Idx++; state.p1Pos = 1; state.p1Cd = null; state.p1Buff = 0;
+          notes.push(`P1 ${curP1().name} 투입!`);
+        }
+      }
+      if (u2.hp <= 0) {
+        u2.hp = 0;
+        if (state.p2Idx < state.p2Team.length - 1) {
+          state.p2Idx++; state.p2Pos = 3; state.p2Cd = null; state.p2Buff = 0;
+          notes.push(`P2 ${curP2().name} 투입!`);
+        }
+      }
+
+      const p1Dead = state.p1Team.every(u => u.hp <= 0);
+      const p2Dead = state.p2Team.every(u => u.hp <= 0);
+      if (p1Dead || p2Dead) {
+        state.over = true;
+        notes.push(p1Dead && p2Dead ? "무승부!" : (p2Dead ? "P1 최종 승리!" : "P2 최종 승리!"));
+        document.getElementById("restartBtn").style.display = "inline-block";
+      } else {
+        state.round++;
+      }
+      updateUI(notes.join(" · "));
+    }
+
+    function requestRestart() {
+      if (mode === "online" && conn?.open) conn.send({ type: "restart" });
+      initGame();
+    }
+
+    function updateUI(msg) {
+      const u1 = curP1(), u2 = curP2();
+      document.getElementById("p1UnitName").textContent = u1.name;
+      document.getElementById("p2UnitName").textContent = u2.name;
+      document.getElementById("p1HpText").textContent = u1.hp;
+      document.getElementById("p2HpText").textContent = u2.hp;
+      document.getElementById("p1HpBar").style.width = (u1.hp / u1.maxHp * 100) + "%";
+      document.getElementById("p2HpBar").style.width = (u2.hp / u2.maxHp * 100) + "%";
+      document.getElementById("roundNum").textContent = state.round;
+      document.getElementById("turnLabel").textContent = state.over ? "경기 종료" :
+        (mode === "online" ? (myRole === "p1" ? "내 카드 선택 (P1)" : "내 카드 선택 (P2)") : (state.phase === "p1" ? "P1 카드 선택" : "P2 카드 선택"));
+      document.getElementById("log").textContent = msg;
+
+      document.getElementById("p1BuffBadge")?.classList.toggle("show", state.p1Buff > 0);
+      document.getElementById("p2BuffBadge")?.classList.toggle("show", state.p2Buff > 0);
+
+      document.getElementById("p1Roster").innerHTML = state.p1Team.map(u => `<span class="dot ${u.hp > 0 ? 'alive-p1' : 'ko'}">${u.name} ${u.hp}</span>`).join("");
+      document.getElementById("p2Roster").innerHTML = state.p2Team.map(u => `<span class="dot ${u.hp > 0 ? 'alive-p2' : 'ko'}">${u.name} ${u.hp}</span>`).join("");
+
+      const tileWidth = document.getElementById("tiles").clientWidth / 5;
+      const offset = (tileWidth - 118) / 2;
+      document.getElementById("p1Token").style.left = (22 + state.p1Pos * tileWidth + offset) + "px";
+      document.getElementById("p2Token").style.left = (22 + state.p2Pos * tileWidth + offset) + "px";
+    }
+
+    initGame();
+    window.addEventListener("resize", () => updateUI(document.getElementById("log").textContent));
+  </script>
+</body>
+</html>
