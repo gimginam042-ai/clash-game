@@ -10,37 +10,38 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at top, #273244, #090d16 74%);
+      background: radial-gradient(circle at top, #1f2937, #070a11 76%);
       color: #f8fafc;
       font-family: "Pretendard", "Apple SD Gothic Neo", sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px;
-      gap: 10px;
+      padding: 10px 12px;
+      gap: 8px;
     }
 
+    /* 상단 컨트롤 바 */
     .panel {
-      width: min(1060px, 100%);
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(251, 191, 36, 0.25);
+      width: min(1080px, 100%);
+      background: linear-gradient(180deg, rgba(20, 27, 42, 0.92), rgba(11, 15, 25, 0.94));
+      border: 1px solid rgba(251, 191, 36, 0.3);
       border-radius: 12px;
-      padding: 9px 14px;
+      padding: 7px 12px;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
+      font-size: 12px;
     }
-    .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .btn {
       background: #1e293b;
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 5px 10px;
       cursor: pointer;
       font-size: 12px;
       font-weight: 700;
@@ -54,8 +55,8 @@
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 8px;
-      padding: 6px 9px;
-      width: 112px;
+      padding: 5px 9px;
+      width: 110px;
       font-size: 12px;
       text-transform: uppercase;
     }
@@ -69,43 +70,67 @@
       font-weight: 700;
     }
 
+    /* 황금 프레임 상단 HUD */
     .hud {
-      width: min(1060px, 100%);
+      width: min(1080px, 100%);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       background: linear-gradient(90deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
-      border: 2px solid rgba(251, 191, 36, 0.45);
+      border: 2px solid rgba(251, 191, 36, 0.55);
       border-radius: 14px;
-      padding: 11px 18px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      padding: 9px 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
-    .fighter-hp { display: flex; flex-direction: column; gap: 5px; width: 38%; }
-    .roster { display: flex; gap: 6px; font-size: 11px; flex-wrap: wrap; }
+    .fighter-hp { display: flex; flex-direction: column; gap: 4px; width: 39%; }
+    .fighter-title { font-weight: 800; font-size: 13px; color: #f8fafc; }
+    .roster { display: flex; gap: 5px; font-size: 10.5px; flex-wrap: wrap; }
     .roster.right { justify-content: flex-end; }
     .dot { padding: 2px 7px; border-radius: 999px; background: #1e293b; border: 1px solid #475569; }
     .dot.alive-p1 { background: #1d4ed8; border-color: #93c5fd; color: #fff; }
     .dot.alive-p2 { background: #be123c; border-color: #fda4af; color: #fff; }
     .dot.ko { opacity: 0.35; text-decoration: line-through; }
-    .hp-bar { height: 13px; background: #1f2937; border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); }
+    .hp-bar {
+      height: 14px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
     .hp-fill { height: 100%; transition: width 0.25s ease; }
     .p1-fill { background: linear-gradient(90deg, #38bdf8, #2563eb); }
     .p2-fill { background: linear-gradient(90deg, #fb7185, #dc2626); }
-    .round-badge { text-align: center; font-weight: 900; color: #fbbf24; font-size: 16px; min-width: 155px; }
+    .round-badge {
+      text-align: center;
+      font-weight: 900;
+      color: #fde047;
+      font-size: 16px;
+      min-width: 150px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(9, 13, 22, 0.65);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
 
+    /* 투기장 배경 (bg_arena.png가 선명하게 드러나도록 오버레이 최소화) */
     .arena {
-      width: min(1060px, 100%);
+      width: min(1080px, 100%);
+      height: 360px;
       background:
-        linear-gradient(180deg, rgba(11, 16, 28, 0.25) 0%, rgba(11, 16, 28, 0.72) 100%),
+        linear-gradient(180deg, rgba(9, 13, 22, 0.14) 0%, rgba(9, 13, 22, 0.08) 55%, rgba(9, 13, 22, 0.62) 100%),
         url("bg_arena.png") center/cover no-repeat,
-        radial-gradient(circle at 50% 24%, #475569 0%, #1e293b 48%, #090d16 100%);
-      border: 2px solid rgba(251, 191, 36, 0.55);
+        radial-gradient(circle at 50% 28%, #475569 0%, #1e293b 48%, #090d16 100%);
+      border: 2px solid rgba(251, 191, 36, 0.65);
       border-radius: 18px;
-      padding: 24px 22px 16px;
+      padding: 18px 22px 12px;
       position: relative;
       overflow: hidden;
-      box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.72), 0 14px 36px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.55), 0 14px 36px rgba(0, 0, 0, 0.65);
     }
     .arena.shake { animation: shake 0.3s ease; }
     @keyframes shake {
@@ -116,101 +141,110 @@
       80% { transform: translate(7px, 4px); }
     }
 
+    /* 투명 5칸 바닥 가이드 (배경 석재와 WALL을 가리지 않음) */
     .tiles {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-      margin: 54px 0 10px;
-      perspective: 620px;
+      gap: 10px;
+      height: 112px;
+      margin-bottom: 10px;
+      perspective: 520px;
     }
     .tile {
-      height: 170px;
+      height: 100%;
       border-radius: 12px;
-      border: 2px solid rgba(148, 163, 184, 0.45);
-      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.62));
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.08);
       position: relative;
-      transform: rotateX(16deg);
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transform: rotateX(28deg);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     }
     .tile.wall-tile {
-      border-color: rgba(251, 191, 36, 0.88);
-      background: radial-gradient(circle at center, rgba(251, 191, 36, 0.25), rgba(120, 53, 15, 0.42));
-      box-shadow: 0 0 22px rgba(251, 191, 36, 0.25), inset 0 0 16px rgba(251, 191, 36, 0.28);
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.08);
     }
-    .tile.preview-move { border-color: #38bdf8; box-shadow: 0 0 22px rgba(56, 189, 248, 0.65), inset 0 0 22px rgba(56, 189, 248, 0.45); }
-    .tile.preview-hit { border-color: #ef4444; box-shadow: 0 0 24px rgba(239, 68, 68, 0.75), inset 0 0 24px rgba(239, 68, 68, 0.5); }
-    .tile-num { position: absolute; top: 8px; left: 10px; font-size: 12px; font-weight: 700; color: #e2e8f0; }
+    .tile.preview-move {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.22);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.75), inset 0 0 18px rgba(56, 189, 248, 0.55);
+    }
+    .tile.preview-hit {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.24);
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.85), inset 0 0 20px rgba(239, 68, 68, 0.6);
+    }
+    .tile-num {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 800;
+      color: rgba(248, 250, 252, 0.82);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
     .wall-tag {
       position: absolute;
-      top: 50%;
+      top: 6px;
       left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 20px;
+      transform: translateX(-50%);
+      font-size: 10px;
       font-weight: 900;
-      letter-spacing: 0.08em;
-      color: rgba(253, 224, 71, 0.9);
-      text-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
+      letter-spacing: 0.06em;
+      color: rgba(253, 224, 71, 0.92);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
       pointer-events: none;
     }
 
+    /* 캐릭터 토큰 (기본 기사·라이벌 SVG + 업로드 사진 호환) */
     .token {
       position: absolute;
-      bottom: 58px;
-      width: 118px;
-      height: 142px;
+      bottom: 84px;
+      width: 132px;
+      height: 162px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
       transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease, filter 0.18s ease;
       z-index: 3;
+      filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.72));
     }
     .token.idle { animation: bob 2.2s ease-in-out infinite; }
-    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-    .token.lunge-r { transform: translateX(42px) scale(1.08) !important; }
-    .token.lunge-l { transform: translateX(-42px) scale(1.08) !important; }
-    .token.hurt { filter: brightness(2.3) saturate(1.8); transform: scale(0.92) !important; }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .token.lunge-r { transform: translateX(48px) scale(1.09) !important; }
+    .token.lunge-l { transform: translateX(-48px) scale(1.09) !important; }
+    .token.hurt { filter: brightness(2.4) saturate(1.8) drop-shadow(0 12px 10px rgba(0, 0, 0, 0.72)); transform: scale(0.92) !important; }
     .badge-buff {
       font-size: 10px;
+      font-weight: 800;
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(251, 191, 36, 0.25);
-      color: #fef08a;
-      border: 1px solid rgba(251, 191, 36, 0.7);
+      background: rgba(251, 191, 36, 0.9);
+      color: #0f172a;
+      border: 1px solid #fff;
       margin-bottom: 4px;
       display: none;
     }
     .badge-buff.show { display: inline-block; }
-    .token-fallback {
-      width: 86px;
-      height: 86px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 16px;
-      margin-bottom: 10px;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
-    }
-    .token.p1 .token-fallback { background: radial-gradient(circle at 30% 30%, #7dd3fc, #1d4ed8); border: 3px solid #e0f2fe; }
-    .token.p2 .token-fallback { background: radial-gradient(circle at 30% 30%, #fda4af, #be123c); border: 3px solid #ffe4e6; }
-    .token img { max-width: 100%; max-height: 118px; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.65)); }
+    .token-svg { width: 118px; height: 132px; }
+    .token img { max-width: 100%; max-height: 136px; object-fit: contain; }
     .token.p2 img.flip { transform: scaleX(-1); }
 
+    /* 슬래시·충돌 연출 */
     .slash-fx {
       position: absolute;
-      bottom: 86px;
-      width: 150px;
-      height: 84px;
+      bottom: 120px;
+      width: 160px;
+      height: 86px;
       border-radius: 999px;
       pointer-events: none;
       z-index: 6;
       opacity: 0;
       transform: translateX(-50%) rotate(-18deg) scale(0.5);
     }
-    .slash-fx.p1 { border-top: 7px solid #38bdf8; box-shadow: 0 -6px 24px rgba(56, 189, 248, 0.95); }
-    .slash-fx.p2 { border-top: 7px solid #fb7185; box-shadow: 0 -6px 24px rgba(251, 113, 133, 0.95); transform: translateX(-50%) scaleX(-1) rotate(-18deg) scale(0.5); }
+    .slash-fx.p1 { border-top: 8px solid #38bdf8; box-shadow: 0 -6px 26px rgba(56, 189, 248, 0.95); }
+    .slash-fx.p2 { border-top: 8px solid #fb7185; box-shadow: 0 -6px 26px rgba(251, 113, 133, 0.95); transform: translateX(-50%) scaleX(-1) rotate(-18deg) scale(0.5); }
     .slash-fx.play { animation: slashPop 0.34s ease-out forwards; }
     @keyframes slashPop {
       0% { opacity: 1; scale: 0.6; }
@@ -220,14 +254,14 @@
 
     .clash-banner {
       position: absolute;
-      top: 44px;
+      top: 32px;
       left: 50%;
       transform: translateX(-50%) scale(0.6);
-      font-size: 32px;
+      font-size: 38px;
       font-weight: 950;
       letter-spacing: 0.06em;
       color: #fde047;
-      text-shadow: 0 0 18px rgba(239, 68, 68, 0.95), 0 4px 0 #7f1d1d;
+      text-shadow: 0 0 22px rgba(239, 68, 68, 0.95), 0 4px 0 #7f1d1d;
       pointer-events: none;
       z-index: 7;
       opacity: 0;
@@ -242,10 +276,10 @@
 
     .float-text {
       position: absolute;
-      top: 52px;
+      top: 72px;
       font-weight: 900;
-      font-size: 22px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      font-size: 24px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
       pointer-events: none;
       z-index: 8;
       animation: floatUp 0.9s ease-out forwards;
@@ -253,7 +287,7 @@
     @keyframes floatUp {
       0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
       30% { opacity: 1; transform: translate(-50%, -18px) scale(1.15); }
-      100% { opacity: 0; transform: translate(-50%, -52px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -54px) scale(1); }
     }
 
     .privacy-veil {
@@ -271,73 +305,132 @@
     .privacy-veil.show { display: flex; }
 
     .log {
-      min-height: 46px;
+      min-height: 38px;
       text-align: center;
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
       color: #f8fafc;
-      margin-top: 8px;
-      background: rgba(9, 13, 22, 0.72);
+      background: rgba(9, 13, 22, 0.8);
       border-radius: 10px;
-      padding: 10px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 14px;
+      border: 1px solid rgba(251, 191, 36, 0.28);
     }
 
+    /* 시안 느낌의 7장 일러스트 카드 덱 */
     .cards {
-      width: min(1060px, 100%);
+      width: min(1080px, 100%);
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      padding-top: 8px;
+      gap: 10px;
+      padding: 14px 4px 4px;
     }
     @media (max-width: 860px) { .cards { grid-template-columns: repeat(4, 1fr); } }
+
     .card {
       position: relative;
-      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-      border: 2px solid #475569;
-      border-radius: 12px;
-      padding: 10px 8px;
-      min-height: 132px;
+      background: linear-gradient(165deg, #273244 0%, #111827 65%, #0b0f17 100%);
+      border: 2.5px solid #475569;
+      border-radius: 14px;
+      padding: 6px;
+      min-height: 162px;
       color: #f8fafc;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       text-align: center;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
     }
-    .card:hover:not(:disabled) { transform: translateY(-10px) scale(1.04); z-index: 4; }
-    .card:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.75); }
-    .card[data-id="dash"]  { border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.28); }
-    .card[data-id="heavy"] { border-color: #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.32); }
-    .card[data-id="guard"] { border-color: #60a5fa; box-shadow: 0 0 12px rgba(96, 165, 250, 0.32); }
-    .card[data-id="break"] { border-color: #f97316; box-shadow: 0 0 12px rgba(249, 115, 22, 0.32); }
-    .card[data-id="step"]  { border-color: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.28); }
-    .card[data-id="poke"]  { border-color: #fb7185; box-shadow: 0 0 12px rgba(251, 113, 133, 0.28); }
-    .card[data-id="heal"]  { border-color: #4ade80; box-shadow: 0 0 12px rgba(74, 222, 128, 0.32); }
+    .card:hover:not(:disabled) { transform: translateY(-13px) scale(1.06); z-index: 6; }
+    .card:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.8); }
+
+    .card[data-id="dash"]  { border-color: #38bdf8; box-shadow: 0 8px 18px rgba(56, 189, 248, 0.28); }
+    .card[data-id="heavy"] { border-color: #ef4444; box-shadow: 0 8px 18px rgba(239, 68, 68, 0.32); }
+    .card[data-id="guard"] { border-color: #60a5fa; box-shadow: 0 8px 18px rgba(96, 165, 250, 0.3); }
+    .card[data-id="break"] { border-color: #f97316; box-shadow: 0 8px 18px rgba(249, 115, 22, 0.32); }
+    .card[data-id="step"]  { border-color: #34d399; box-shadow: 0 8px 18px rgba(52, 211, 153, 0.28); }
+    .card[data-id="poke"]  { border-color: #fb7185; box-shadow: 0 8px 18px rgba(251, 113, 133, 0.3); }
+    .card[data-id="heal"]  { border-color: #4ade80; box-shadow: 0 8px 18px rgba(74, 222, 128, 0.32); }
+
     .spd-badge {
       position: absolute;
-      top: -8px;
-      left: -6px;
-      width: 26px;
-      height: 26px;
+      top: -10px;
+      left: -8px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      background: #fbbf24;
+      background: linear-gradient(180deg, #fde047, #d97706);
       color: #0f172a;
-      border: 2px solid #fff;
+      border: 2.5px solid #fff7ed;
       font-weight: 900;
-      font-size: 13px;
+      font-size: 15px;
+      line-height: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+      z-index: 3;
+    }
+    .spd-badge small { font-size: 7px; font-weight: 900; margin-top: -2px; }
+
+    .stat-badge {
+      position: absolute;
+      top: -9px;
+      right: -7px;
+      min-width: 36px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ef4444, #991b1b);
+      color: #fff;
+      border: 2px solid #fecaca;
+      font-weight: 900;
+      font-size: 12px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+      z-index: 3;
+    }
+    .stat-badge.def  { background: linear-gradient(180deg, #3b82f6, #1d4ed8); border-color: #bfdbfe; }
+    .stat-badge.heal { background: linear-gradient(180deg, #22c55e, #15803d); border-color: #bbf7d0; }
+    .stat-badge.buff { background: linear-gradient(180deg, #10b981, #047857); border-color: #a7f3d0; }
+
+    .card-art {
+      width: 100%;
+      height: 76px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75);
     }
-    .card-icon { font-size: 27px; margin: 6px 0 2px; line-height: 1; }
-    .card-name { font-weight: 800; font-size: 13px; color: #f8fafc; }
-    .card-desc { font-size: 10.5px; color: #cbd5e1; line-height: 1.3; margin-top: 3px; }
+    .card[data-id="dash"]  .card-art { background: radial-gradient(circle, rgba(56,189,248,0.4), rgba(15,23,42,0.92)); }
+    .card[data-id="heavy"] .card-art { background: radial-gradient(circle, rgba(239,68,68,0.4), rgba(28,12,16,0.92)); }
+    .card[data-id="guard"] .card-art { background: radial-gradient(circle, rgba(96,165,250,0.42), rgba(15,23,42,0.92)); }
+    .card[data-id="break"] .card-art { background: radial-gradient(circle, rgba(249,115,22,0.44), rgba(32,16,10,0.92)); }
+    .card[data-id="step"]  .card-art { background: radial-gradient(circle, rgba(52,211,153,0.38), rgba(12,28,24,0.92)); }
+    .card[data-id="poke"]  .card-art { background: radial-gradient(circle, rgba(251,113,133,0.4), rgba(30,14,22,0.92)); }
+    .card[data-id="heal"]  .card-art { background: radial-gradient(circle, rgba(74,222,128,0.42), rgba(12,28,18,0.92)); }
+    .card-art svg { width: 58px; height: 58px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65)); }
+
+    .card-plate {
+      margin-top: 6px;
+      padding: 5px 4px 4px;
+      border-radius: 8px;
+      background: rgba(9, 13, 22, 0.8);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .card-name { font-weight: 900; font-size: 13px; color: #f8fafc; letter-spacing: -0.02em; }
+    .card-range { font-size: 10px; font-weight: 700; color: #fbbf24; }
+    .card-desc { font-size: 9.5px; color: #cbd5e1; line-height: 1.25; }
+
     .restart-btn {
-      padding: 10px 20px;
+      padding: 10px 22px;
       border-radius: 10px;
       border: none;
       background: #fbbf24;
@@ -377,16 +470,16 @@
 
   <div class="hud">
     <div class="fighter-hp">
-      <div>P1 <span id="p1UnitName">기사</span> (HP <span id="p1HpText">12</span>)</div>
+      <div class="fighter-title">P1 <span id="p1UnitName">기사</span> (HP <span id="p1HpText">12</span>)</div>
       <div class="hp-bar"><div id="p1HpBar" class="hp-fill p1-fill" style="width:100%"></div></div>
       <div class="roster" id="p1Roster"></div>
     </div>
     <div class="round-badge">
       ROUND <span id="roundNum">1</span>
-      <div id="turnLabel" style="font-size:12px;color:#93c5fd;">P1 카드 선택</div>
+      <div id="turnLabel" style="font-size:11px;color:#93c5fd;margin-top:2px;">P1 카드 선택</div>
     </div>
     <div class="fighter-hp" style="text-align:right;">
-      <div>P2 <span id="p2UnitName">라이벌</span> (HP <span id="p2HpText">12</span>)</div>
+      <div class="fighter-title">P2 <span id="p2UnitName">라이벌</span> (HP <span id="p2HpText">12</span>)</div>
       <div class="hp-bar"><div id="p2HpBar" class="hp-fill p2-fill" style="width:100%"></div></div>
       <div class="roster right" id="p2Roster"></div>
     </div>
@@ -397,14 +490,8 @@
     <div class="slash-fx p1" id="slashP1"></div>
     <div class="slash-fx p2" id="slashP2"></div>
     <div class="tiles" id="tiles"></div>
-    <div class="token p1 idle" id="p1Token">
-      <span class="badge-buff" id="p1BuffBadge">+2 ATK</span>
-      <div class="token-fallback">P1</div>
-    </div>
-    <div class="token p2 idle" id="p2Token">
-      <span class="badge-buff" id="p2BuffBadge">+2 ATK</span>
-      <div class="token-fallback">P2</div>
-    </div>
+    <div class="token p1 idle" id="p1Token"></div>
+    <div class="token p2 idle" id="p2Token"></div>
     <div class="privacy-veil" id="privacyVeil">
       <div style="font-size:18px;font-weight:800;color:#fbbf24;">P1 선택 완료!</div>
       <div style="font-size:13px;color:#cbd5e1;">화면이 바뀝니다. P2가 준비되면 눌러주세요.</div>
@@ -419,7 +506,7 @@
   <script>
     const CARDS = [
       { id: "dash",  name: "돌진 베기",   speed: 3, desc: "전진 1칸 · 1~2칸 3 피해" },
-      { id: "heavy", name: "강타",        speed: 1, desc: "1칸 5 피해 + 밀치기(벽+2)" },
+      { id: "heavy", name: "강타",        speed: 1, desc: "1칸 5 피해 + 밀치기" },
       { id: "guard", name: "철벽 방어",   speed: 5, desc: "방어 + 근접 시 2 반격" },
       { id: "break", name: "파쇄",        speed: 2, desc: "방어 무시 4 · 파괴 +2" },
       { id: "step",  name: "백스텝",      speed: 5, desc: "후퇴 1칸 · 다음 공격 +2" },
@@ -427,8 +514,76 @@
       { id: "heal",  name: "집중 회복",   speed: 2, desc: "자신 HP +3 회복" }
     ];
 
-    const CARD_ICONS = {
-      dash: "⚔️", heavy: "🔨", guard: "🛡️", break: "💥", step: "💨", poke: "🎯", heal: "💚"
+    const CARD_STATS = {
+      dash:  { label: "3",    cls: "",     range: "전진 · 1~2칸" },
+      heavy: { label: "5",    cls: "",     range: "1칸 · 벽+2" },
+      guard: { label: "방어", cls: "def",  range: "근접 반격 2" },
+      break: { label: "4+",   cls: "",     range: "방어 무시" },
+      step:  { label: "+2",   cls: "buff", range: "후퇴 · 버프" },
+      poke:  { label: "2",    cls: "",     range: "2~4칸 원거리" },
+      heal:  { label: "+3",   cls: "heal", range: "체력 회복" }
+    };
+
+    const CARD_SVGS = {
+      dash: `<svg viewBox="0 0 64 64" fill="none">
+        <path d="M12 50L44 18M44 18L34 16M44 18L46 28" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 52L22 44" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+        <path d="M10 38C20 22 36 14 54 14" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+      </svg>`,
+      heavy: `<svg viewBox="0 0 64 64" fill="none">
+        <path d="M16 50L42 24" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="44" cy="22" r="11" fill="#7f1d1d" stroke="#fca5a5" stroke-width="3"/>
+        <path d="M44 6V11M44 33V38M28 22H33M55 22H60M33 11L37 15M51 29L55 33M55 11L51 15M37 29L33 33" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+      guard: `<svg viewBox="0 0 64 64" fill="none">
+        <path d="M32 8L52 16V31C52 44 43 52 32 57C21 52 12 44 12 31V16L32 8Z" fill="#1e3a8a" stroke="#93c5fd" stroke-width="3.5"/>
+        <path d="M32 14V51M18 27H46" stroke="#bfdbfe" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+      break: `<svg viewBox="0 0 64 64" fill="none">
+        <path d="M32 8L52 16V31C52 44 43 52 32 57C21 52 12 44 12 31V16L32 8Z" fill="#431407" stroke="#fdba74" stroke-width="3.5"/>
+        <path d="M36 10L27 25L36 31L26 54" stroke="#f97316" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M18 20L24 26M48 34L42 30" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+      step: `<svg viewBox="0 0 64 64" fill="none">
+        <path d="M22 44L38 44C44 44 48 40 48 34L48 24H36L32 34H22C18 34 16 37 16 40C16 42.5 18.5 44 22 44Z" fill="#065f46" stroke="#6ee7b7" stroke-width="3"/>
+        <path d="M10 24H24M8 32H18M12 16H28" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`,
+      poke: `<svg viewBox="0 0 64 64" fill="none">
+        <path d="M14 50L50 14M50 14L40 16M50 14L48 24" stroke="#ffe4e6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 34L36 12M36 12L28 14M36 12L34 20" stroke="#fb7185" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      heal: `<svg viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="22" fill="#064e3b" stroke="#4ade80" stroke-width="3.5"/>
+        <path d="M32 18V46M18 32H46" stroke="#bbf7d0" stroke-width="8" stroke-linecap="round"/>
+      </svg>`
+    };
+
+    /* 사진 업로드 전 기본 기사(P1) / 라이벌(P2) SVG 캐릭터 */
+    const DEFAULT_TOKEN_SVG = {
+      p1: `<svg class="token-svg" viewBox="0 0 120 136" fill="none">
+        <path d="M38 56C22 68 18 92 22 118H56L54 56H38Z" fill="#1d4ed8"/>
+        <rect x="44" y="54" width="32" height="44" rx="10" fill="#cbd5e1" stroke="#0f172a" stroke-width="3"/>
+        <path d="M44 68H76" stroke="#38bdf8" stroke-width="5"/>
+        <circle cx="60" cy="34" r="19" fill="#94a3b8" stroke="#0f172a" stroke-width="3"/>
+        <path d="M56 14C66 4 82 10 86 24C74 22 66 20 56 14Z" fill="#38bdf8"/>
+        <path d="M50 34H74" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+        <rect x="48" y="96" width="10" height="28" rx="4" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+        <rect x="64" y="96" width="10" height="28" rx="4" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+        <path d="M74 72L112 36" stroke="#e0f2fe" stroke-width="6" stroke-linecap="round"/>
+        <path d="M70 68L82 80" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+      </svg>`,
+      p2: `<svg class="token-svg" viewBox="0 0 120 136" fill="none">
+        <path d="M82 56C98 68 102 92 98 118H64L66 56H82Z" fill="#991b1b"/>
+        <rect x="44" y="54" width="32" height="44" rx="10" fill="#450a0a" stroke="#0f172a" stroke-width="3"/>
+        <path d="M44 68H76" stroke="#fb7185" stroke-width="5"/>
+        <circle cx="60" cy="34" r="19" fill="#7f1d1d" stroke="#0f172a" stroke-width="3"/>
+        <path d="M48 20L36 6M72 20L84 6" stroke="#fda4af" stroke-width="5" stroke-linecap="round"/>
+        <path d="M46 34H70" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+        <rect x="46" y="96" width="10" height="28" rx="4" fill="#1f2937" stroke="#0f172a" stroke-width="2.5"/>
+        <rect x="62" y="96" width="10" height="28" rx="4" fill="#1f2937" stroke="#0f172a" stroke-width="2.5"/>
+        <path d="M46 72L12 38" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
+        <path d="M22 24L6 40L24 54L30 34L22 24Z" fill="#dc2626" stroke="#fecaca" stroke-width="2.5"/>
+      </svg>`
     };
 
     const TEAM_3V3 = {
@@ -454,8 +609,7 @@
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
-        osc.type = type; osc.frequency.value = freq;
-        g.gain.value = gain;
+        osc.type = type; osc.frequency.value = freq; g.gain.value = gain;
         osc.connect(g); g.connect(audioCtx.destination);
         osc.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
         osc.stop(audioCtx.currentTime + dur);
@@ -472,6 +626,12 @@
       else document.exitFullscreen?.().catch(() => {});
     }
 
+    function setDefaultToken(tokenId, side) {
+      const badgeId = side === "p1" ? "p1BuffBadge" : "p2BuffBadge";
+      document.getElementById(tokenId).innerHTML =
+        `<span class="badge-buff" id="${badgeId}">+2 ATK</span>` + DEFAULT_TOKEN_SVG[side];
+    }
+
     function applyAvatarData(tokenId, dataUrl, isP2) {
       const badgeId = tokenId === "p1Token" ? "p1BuffBadge" : "p2BuffBadge";
       document.getElementById(tokenId).innerHTML =
@@ -479,9 +639,10 @@
         `<img src="${dataUrl}" class="${isP2 ? "flip" : ""}" alt="character" />`;
     }
 
-    function attachImage(inputId, tokenId, storageKey, isP2) {
+    function attachImage(inputId, tokenId, storageKey, isP2, side) {
       const saved = localStorage.getItem(storageKey);
       if (saved) applyAvatarData(tokenId, saved, isP2);
+      else setDefaultToken(tokenId, side);
       document.getElementById(inputId).addEventListener("change", (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -494,8 +655,8 @@
         reader.readAsDataURL(file);
       });
     }
-    attachImage("p1File", "p1Token", "clash_p1_img", false);
-    attachImage("p2File", "p2Token", "clash_p2_img", true);
+    attachImage("p1File", "p1Token", "clash_p1_img", false, "p1");
+    attachImage("p2File", "p2Token", "clash_p2_img", true, "p2");
 
     function setFormat(n) {
       format = n;
@@ -637,7 +798,9 @@
       wrap.innerHTML = "";
       const isP1View = mode === "online" ? (myRole === "p1") : (state.phase === "p1");
       const cd = isP1View ? state.p1Cd : state.p2Cd;
+
       CARDS.forEach(card => {
+        const st = CARD_STATS[card.id];
         const btn = document.createElement("button");
         btn.className = "card";
         btn.dataset.id = card.id;
@@ -646,10 +809,14 @@
         btn.onmouseleave = clearPreview;
         btn.onclick = () => selectCard(card.id);
         btn.innerHTML = `
-          <span class="spd-badge" title="SPD 선공 순서">${card.speed}</span>
-          <div class="card-icon">${CARD_ICONS[card.id]}</div>
-          <div class="card-name">${card.name}</div>
-          <div class="card-desc">${cd === card.id ? "쿨다운 (휴식)" : card.desc}</div>
+          <span class="spd-badge" title="SPD 선공 순서">${card.speed}<small>SPD</small></span>
+          <span class="stat-badge ${st.cls}">${st.label}</span>
+          <div class="card-art">${CARD_SVGS[card.id]}</div>
+          <div class="card-plate">
+            <div class="card-name">${card.name}</div>
+            <div class="card-range">${cd === card.id ? "쿨다운 (휴식)" : st.range}</div>
+            <div class="card-desc">${card.desc}</div>
+          </div>
         `;
         wrap.appendChild(btn);
       });
@@ -852,7 +1019,7 @@
       document.getElementById("p2Roster").innerHTML = state.p2Team.map(u => `<span class="dot ${u.hp > 0 ? 'alive-p2' : 'ko'}">${u.name} ${u.hp}</span>`).join("");
 
       const tileWidth = document.getElementById("tiles").clientWidth / 5;
-      const offset = (tileWidth - 118) / 2;
+      const offset = (tileWidth - 132) / 2;
       document.getElementById("p1Token").style.left = (22 + state.p1Pos * tileWidth + offset) + "px";
       document.getElementById("p2Token").style.left = (22 + state.p2Pos * tileWidth + offset) + "px";
     }
